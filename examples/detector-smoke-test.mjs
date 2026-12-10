@@ -101,6 +101,18 @@ const cases = [
     text: "The config has three sections: server, plugins, and mcp. The plugin section is where the entry lives.",
     expectFire: true,
   },
+  // Overall length safeguard: a long answer never fires, even when its
+  // last sentence is a plan verb. The 386-word case below is the false
+  // fire reported in chat; its last sentence was gated on the user, and
+  // the length alone now suppresses it.
+  {
+    text: "Say the word and I will push `56f657a` and cut `v0.3.1`.",
+    expectFire: false,
+  },
+  {
+    text: "Post-restart review complete. Plugin is live at `0.3.1` and working; no code fixes made this pass. Heartbeat shows version=0.3.1. Global and repo hashes match. Five consecutive fires on text-only turns, then silence. Exactly the designed cap. Builds pass. Smoke test 32/32. Code review findings: detector blocks identical, guards intact, one accepted false positive remains documented. Docs and packaging match the code. Release state: main ahead by one, latest release v0.3.0. No edits made, nothing to commit. Say the word and I will push `56f657a` and cut `v0.3.1`.",
+    expectFire: false,
+  },
 ]
 
 let failures = 0

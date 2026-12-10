@@ -58,7 +58,7 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
 // Bump on every detector or guard change. Written to the heartbeat log line
 // on load so the running version is visible from the log alone.
-const PLUGIN_VERSION = "0.3.1"
+const PLUGIN_VERSION = "0.4.0"
 
 const VERBS =
   "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft"
@@ -80,6 +80,12 @@ const PROMISSORY_RES: RegExp[] = [
 
 const RESULT_RE = /\b(done|finished|complete|completed|passes|passed|pass|clean|committed|pushed|verified|nothing further)\b/i
 
+// A sentence that hands the decision back to the user ("say the word and
+// I will push", "let me know if you want...") is a finished turn, not a
+// stall, even when it contains a plan verb. Genuine questions end in "?"
+// and are already skipped above.
+const USER_GATED_RE = /\b(say the word|let me know|just say|give the word|your call)\b/i
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -89,6 +95,12 @@ function isPromissoryStall(text: string): boolean {
   if (!t) return false
   if (COMPLETE_RE.test(t)) return false
   if (t.endsWith("?")) return false
+  // Overall length safeguard: a long message is a completed answer, not
+  // step narration, no matter what its last sentence matches. Published
+  // stall examples (#16395, command-code#1152) are one or two short
+  // sentences; a 386-word markdown answer must never fire.
+  const wordCount = t.trim().split(/\s+/).filter(Boolean).length
+  if (wordCount > 120) return false
   const tail = t.slice(-600)
   const sentences = tail
     .replace(/…/g, ".")
@@ -109,6 +121,8 @@ function isPromissoryStall(text: string): boolean {
     if (promissoryIndex < sentences.length - 1 && RESULT_RE.test(sentences.slice(promissoryIndex + 1).join(" "))) {
       return false
     }
+    // A plan sentence that waits on the user is a finished turn too.
+    if (USER_GATED_RE.test(sentences[promissoryIndex])) return false
     return true
   }
   // Length-bounded check: a very short message (40 words or fewer) with
@@ -117,7 +131,7 @@ function isPromissoryStall(text: string): boolean {
   // published Kilo/OpenCode stall examples include bold and backticked
   // fragments, and real completed answers on this host are far longer
   // than the bound. The word cap is the safeguard, not formatting.
-  const wordCount = t.trim().split(/\s+/).filter(Boolean).length
+  // wordCount was computed above for the overall safeguard.
   if (wordCount <= 40) {
     const lastSentence = sentences[sentences.length - 1] ?? ""
     if (!RESULT_RE.test(lastSentence)) return true
