@@ -58,7 +58,7 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
 // Bump on every detector or guard change. Written to the heartbeat log line
 // on load so the running version is visible from the log alone.
-const PLUGIN_VERSION = "0.4.1"
+const PLUGIN_VERSION = "0.4.2"
 
 const VERBS =
   "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft|resume|restart|retry"
@@ -76,6 +76,11 @@ const PROMISSORY_RES: RegExp[] = [
   new RegExp(`\\bthen\\s+(i(?:'ll| will)\\s+)?(${VERBS})\\b(?!\\s+(?:nothing|no|not)\\b)`, "i"),
   /\b(about to|going to|will now|next step is to)\b/i,
   new RegExp(`^(${GERUNDS})\\b`, "i"),
+  // Trailing narration clause: "..., checking what's slipping through",
+  // "... — resuming the probe task", "...: verifying the build". The
+  // gerund must start the clause right after the separator, so a result
+  // clause or a mid-sentence subordinate gerund does not match.
+  new RegExp(`(?:[\\-–—,;:]+\\s+)(${GERUNDS})\\b`, "i"),
 ]
 
 const RESULT_RE = /\b(done|finished|complete|completed|clean|committed|pushed|verified|nothing further)\b/i

@@ -122,6 +122,17 @@ const cases = [
     text: "Partial result back — J1.0 passes, 0.95 and thinking fail — resuming the probe task to finish the boundary checks.",
     expectFire: true,
   },
+  // Trailing narration clause after a dash/colon/comma in a long sentence.
+  // The promissory branch must fire regardless of overall length (under
+  // the 120-word safeguard); the result suppression must not trigger.
+  {
+    text: "The pattern is clear after three runs: only temperature defaults pass, anything explicit fails, and the translator is dropping the explicit values somewhere between the gateway response and the session store. Checking what's still slipping through the translator before I touch the mapping code, since the defaults path proves the pipeline itself works and the fault is isolated to the explicit branch handling.",
+    expectFire: true,
+  },
+  {
+    text: "The pattern is clear: only temperature defaults pass, anything explicit fails — checking what's still slipping through the translator.",
+    expectFire: true,
+  },
 ]
 
 let failures = 0
