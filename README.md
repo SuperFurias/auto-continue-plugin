@@ -143,6 +143,7 @@ auto-continue-plugin/
     auto-continue-v2.ts       (v2-API port)
   examples/
     agents-reminder.md        (optional AGENTS.md reminder)
+    detector-smoke-test.mjs   (detector self-test: bun examples/detector-smoke-test.mjs)
 ```
 
 The file in `plugin/` is authoritative; the full v1 source is not

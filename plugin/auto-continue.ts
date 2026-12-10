@@ -30,8 +30,8 @@ import { homedir } from "node:os"
 // package is not "@kilocode/plugin", change the import on line 1 to that
 // host's package (e.g. "@opencode-ai/plugin"); nothing else changes.
 //
-// This is the v1 file. Hosts on the v2 API do not emit `session.idle` and
-// cannot load this file; use ../v2/auto-continue-v2.ts there instead.
+// This is the v1 file. The v2 API does not emit `session.idle`, so hosts on
+// v2 cannot load this file; use the v2 port there instead.
 //
 // Auto-continue guard for promissory text-only stalls (Kilo-Org/kilocode#16395).
 // When a turn ends idle with narration like "Now checking..." but no tool call,

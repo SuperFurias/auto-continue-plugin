@@ -100,15 +100,6 @@ export default {
     let lifetimeTotal = 0
     let lifetimeLoaded = false
 
-    const fs = () => {
-      try {
-        // @ts-ignore - Bun/node builtins, resolved at runtime by the host.
-        return (globalThis as any).__bun_fs ?? null
-      } catch {
-        return null
-      }
-    }
-
     async function ensureStatsLoaded() {
       if (lifetimeLoaded) return
       lifetimeLoaded = true
@@ -182,7 +173,6 @@ export default {
     }
 
     const onExecuted = async (ev: any) => {
-      void fs()
       const sessionID: string | undefined =
         ev?.sessionID ?? ev?.properties?.sessionID ?? ev?.sessionId
       if (!sessionID || running.has(sessionID)) return
