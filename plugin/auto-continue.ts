@@ -61,9 +61,9 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 const PLUGIN_VERSION = "0.3.0"
 
 const VERBS =
-  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address"
+  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|report|confirm|finalize|wrap"
 const GERUNDS =
-  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working"
+  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working|pushing|releasing|publishing|answering|responding|explaining|summarizing|reporting|confirming|finalizing"
 
 const PROMISSORY_RES: RegExp[] = [
   new RegExp(`\\bnext\\s*[:\\-–—]?\\s*(i'?ll|i will|let me)\\b`, "i"),

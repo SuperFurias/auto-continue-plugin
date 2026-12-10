@@ -66,6 +66,13 @@ const cases = [
     text: "Checking the running version from the plugin's own log and confirming it works end to end.",
     expectFire: true,
   },
+  // The stall reported right after: gerund verbs push/release/answer were
+  // not in the verb lists, and the backticked version defeated the
+  // plain-text check. The opening-gerund rule now covers it.
+  {
+    text: "Pushing and releasing `v0.3.0`, then answering the restart question.",
+    expectFire: true,
+  },
   {
     text: "Investigating the log output and tracing the detector decision path before applying any fix.",
     expectFire: true,
