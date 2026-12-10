@@ -11,7 +11,7 @@ import { homedir } from "node:os"
 // injects one synthetic continue prompt into the same session so the agent
 // keeps working instead of waiting for the user to type ".".
 //
-// Guards: max 5 auto-continues per real user turn; the budget resets only
+// Guards: max 25 auto-continues per real user turn; the budget resets only
 // on a real user message (synthetic continues do not reset it); an 800 ms
 // cooldown with an idle re-check before injecting; skips child/subagent
 // sessions, errored messages, messages ending in "?", and anything that
@@ -42,7 +42,7 @@ import { homedir } from "node:os"
 // size-capped (STATS_MAX_BYTES): once it passes the cap, the oldest half is
 // dropped and the newest half kept, so it can never grow without bound.
 
-const MAX_CONTINUES = 5
+const MAX_CONTINUES = 25
 // Stats log location (configurable). Default: next to this plugin file
 // (the plugin's own directory), so one copy works in any host's global
 // plugin folder (~/.config/<host>/plugin/). Point STATS_DIR elsewhere to
@@ -58,7 +58,7 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
 // Bump on every detector or guard change. Written to the heartbeat log line
 // on load so the running version is visible from the log alone.
-const PLUGIN_VERSION = "0.4.2"
+const PLUGIN_VERSION = "0.4.3"
 
 const VERBS =
   "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft|resume|restart|retry"

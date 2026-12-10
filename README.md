@@ -26,7 +26,7 @@ of the message are tested.
 
 Guards, all intentional:
 
-- At most **5 auto-continues per real user turn**. The budget resets only
+- At most **25 auto-continues per real user turn**. The budget resets only
   on a real user message; the plugin's own synthetic continues do not
   reset it, so it cannot loop forever.
 - **800 ms cooldown** with an idle re-check immediately before injecting.
@@ -87,7 +87,7 @@ All knobs are constants at the top of each file. Edit in place:
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
-| `MAX_CONTINUES` | `5` | Max auto-continues per real user turn |
+| `MAX_CONTINUES` | `25` | Max auto-continues per real user turn |
 | `COOLDOWN_MS` | `800` | Delay before injecting (with an idle re-check) |
 | `STATS_MAX_BYTES` | `64 * 1024` (64 KiB) | Log size cap; oldest half trimmed past it |
 | `STATS_DIR` | the plugin's own directory | Where `auto-continue.log` lives |
