@@ -60,17 +60,19 @@ const cases = [
     text: "Review complete. Findings: dead code removed, file list fixed. Then fix nothing further, the repo is clean.",
     expectFire: false,
   },
-  // Plain-text check: short, no markdown, no result wording in last
-  // sentence. The first two are the stalls reported in chat.
+  // Length-bounded check: very short messages (40 words or fewer) with
+  // no result wording in the last sentence fire regardless of markdown.
+  // The first cases are the stalls reported in chat.
   {
     text: "Checking the running version from the plugin's own log and confirming it works end to end.",
     expectFire: true,
   },
-  // The stall reported right after: gerund verbs push/release/answer were
-  // not in the verb lists, and the backticked version defeated the
-  // plain-text check. The opening-gerund rule now covers it.
   {
     text: "Pushing and releasing `v0.3.0`, then answering the restart question.",
+    expectFire: true,
+  },
+  {
+    text: "Researching typical step-narration lengths online, then reworking the plain-text check into a length-bounded rule that does not skip markdown outright.",
     expectFire: true,
   },
   {
@@ -78,9 +80,9 @@ const cases = [
     expectFire: true,
   },
   { text: "Looking at the files now.", expectFire: true },
-  // Completed answers with markdown never fire on the plain-text check.
+  // Long completed answers never fire on the length check, markdown or not.
   {
-    text: "Confirmed working. **Running version:** `0.2.0`. The log has two heartbeats from the restart.",
+    text: "Confirmed working. **Running version:** `0.2.0`. The log has two heartbeats from the restart, and the file hashes match the repo copy byte for byte, so the global plugin is in sync with the latest committed version and no further action is needed in this session.",
     expectFire: false,
   },
   {
@@ -90,9 +92,10 @@ const cases = [
   // Short plain results still do not fire: result wording suppresses.
   { text: "The build passes.", expectFire: false },
   { text: "Done.", expectFire: false },
-  // Known plain-text false positives, accepted: short plain explanatory
-  // prose with no markdown and no result word. The trade-off is documented
-  // here so a future tuning pass can revisit it with real traffic data.
+  // Known length-check false positives, accepted: short explanatory prose
+  // under the word cap with no result word. Documented so a future tuning
+  // pass can revisit it with real traffic data.
+  { text: "Let me explain: the config file has three sections.", expectFire: true },
   { text: "All good here, nothing else to report.", expectFire: true },
   {
     text: "The config has three sections: server, plugins, and mcp. The plugin section is where the entry lives.",

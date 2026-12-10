@@ -58,12 +58,12 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
 // Bump on every detector or guard change. Written to the heartbeat log line
 // on load so the running version is visible from the log alone.
-const PLUGIN_VERSION = "0.3.0"
+const PLUGIN_VERSION = "0.3.1"
 
 const VERBS =
-  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|report|confirm|finalize|wrap"
+  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft"
 const GERUNDS =
-  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working|pushing|releasing|publishing|answering|responding|explaining|summarizing|reporting|confirming|finalizing"
+  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working|pushing|releasing|publishing|answering|responding|explaining|summarizing|reporting|confirming|finalizing|researching|reworking|rewriting|refactoring|designing|planning|drafting"
 
 const PROMISSORY_RES: RegExp[] = [
   new RegExp(`\\bnext\\s*[:\\-–—]?\\s*(i'?ll|i will|let me)\\b`, "i"),
@@ -79,9 +79,6 @@ const PROMISSORY_RES: RegExp[] = [
 ]
 
 const RESULT_RE = /\b(done|finished|complete|completed|passes|passed|pass|clean|committed|pushed|verified|nothing further)\b/i
-
-const MARKDOWN_RE =
-  /(\*\*[^*]+\*\*|(^|\n)\s*#{1,6}\s+|(^|\n)\s*[-*+]\s+|`[^`\n]+`|\[[^\]]+\]\([^)]+\)|(^|\n)\s*\d+\.\s+|^[ \t]*```|(^|\n)\s*>\s+|\|.*\|)/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -114,11 +111,14 @@ function isPromissoryStall(text: string): boolean {
     }
     return true
   }
-  // Plain-text check: a short message with no markdown formatting and no
-  // result wording in its last sentence is likely narration that stopped
-  // before the work happened. Completed answers on this host normally
-  // carry markdown, so its absence is a weak stall signal on its own.
-  if (t.length <= 220 && !MARKDOWN_RE.test(t)) {
+  // Length-bounded check: a very short message (40 words or fewer) with
+  // no result wording in its last sentence is likely step narration that
+  // stopped before the work happened. Markdown does not veto this branch;
+  // published Kilo/OpenCode stall examples include bold and backticked
+  // fragments, and real completed answers on this host are far longer
+  // than the bound. The word cap is the safeguard, not formatting.
+  const wordCount = t.trim().split(/\s+/).filter(Boolean).length
+  if (wordCount <= 40) {
     const lastSentence = sentences[sentences.length - 1] ?? ""
     if (!RESULT_RE.test(lastSentence)) return true
   }
