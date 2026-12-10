@@ -90,6 +90,9 @@ const cases = [
     expectFire: false,
   },
   // Short plain results still do not fire: result wording suppresses.
+  // A sentence whose main claim is a completed run ("The build passes.",
+  // "All tests pass.") is suppressed by RESULT_SENTENCE_RE; a mid-sentence
+  // "passes" inside narration is not. See the reported-stall case below.
   { text: "The build passes.", expectFire: false },
   { text: "Done.", expectFire: false },
   // Known length-check false positives, accepted: short explanatory prose
@@ -112,6 +115,12 @@ const cases = [
   {
     text: "Post-restart review complete. Plugin is live at `0.3.1` and working; no code fixes made this pass. Heartbeat shows version=0.3.1. Global and repo hashes match. Five consecutive fires on text-only turns, then silence. Exactly the designed cap. Builds pass. Smoke test 32/32. Code review findings: detector blocks identical, guards intact, one accepted false positive remains documented. Docs and packaging match the code. Release state: main ahead by one, latest release v0.3.0. No edits made, nothing to commit. Say the word and I will push `56f657a` and cut `v0.3.1`.",
     expectFire: false,
+  },
+  // The stall reported after 0.4.0: "resuming" was not in the gerund list,
+  // and a mid-sentence "passes" suppressed the length branch. Both fixed.
+  {
+    text: "Partial result back — J1.0 passes, 0.95 and thinking fail — resuming the probe task to finish the boundary checks.",
+    expectFire: true,
   },
 ]
 

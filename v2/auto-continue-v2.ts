@@ -56,12 +56,12 @@ const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
 // Bump on every detector or guard change. Written to the heartbeat log line
 // on load so the running version is visible from the log alone.
-const PLUGIN_VERSION = "0.4.0"
+const PLUGIN_VERSION = "0.4.1"
 
 const VERBS =
-  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft"
+  "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address|push|release|publish|answer|respond|explain|summarize|summary|report|confirm|finalize|wrap|research|rework|rewrite|refactor|design|plan|draft|resume|restart|retry"
 const GERUNDS =
-  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working|pushing|releasing|publishing|answering|responding|explaining|summarizing|reporting|confirming|finalizing|researching|reworking|rewriting|refactoring|designing|planning|drafting"
+  "checking|verifying|applying|editing|reading|writing|running|fixing|updating|creating|deleting|implementing|investigating|looking|continuing|proceeding|moving|starting|diffing|comparing|testing|building|inspecting|examining|reviewing|adding|removing|setting|configuring|generating|parsing|loading|fetching|sending|processing|handling|resolving|addressing|working|pushing|releasing|publishing|answering|responding|explaining|summarizing|reporting|confirming|finalizing|researching|reworking|rewriting|refactoring|designing|planning|drafting|resuming|restarting|retrying"
 
 const PROMISSORY_RES: RegExp[] = [
   new RegExp(`\\bnext\\s*[:\\-–—]?\\s*(i'?ll|i will|let me)\\b`, "i"),
@@ -76,7 +76,20 @@ const PROMISSORY_RES: RegExp[] = [
   new RegExp(`^(${GERUNDS})\\b`, "i"),
 ]
 
-const RESULT_RE = /\b(done|finished|complete|completed|passes|passed|pass|clean|committed|pushed|verified|nothing further)\b/i
+const RESULT_RE = /\b(done|finished|complete|completed|clean|committed|pushed|verified|nothing further)\b/i
+
+// A result sentence naming a completed run ("all tests pass", "build
+// passes") suppresses the length branch. Bare "passes" alone must not
+// suppress when the sentence continues into narration, so this pattern
+// requires the result wording to be the sentence's main claim: start of
+// sentence, or after "all tests" / "build".
+const RESULT_SENTENCE_RE = /^(all tests|the build|build)\b.*\b(pass|passes|passed)\b/i
+
+// A message that is mostly a list or report (several lines, last line
+// short) is a completed answer. Step narration is one or two prose
+// sentences on one or two lines; a multi-line block ending in a short
+// closing line is a report shape, not narration.
+const REPORT_SHAPE_RE = /(\n[ \t]*[-*+] |\n[ \t]*\d+\. |\n#{1,6} )/
 
 // A sentence that hands the decision back to the user ("say the word and
 // I will push", "let me know if you want...") is a finished turn, not a
@@ -132,7 +145,7 @@ function isPromissoryStall(text: string): boolean {
   // wordCount was computed above for the overall safeguard.
   if (wordCount <= 40) {
     const lastSentence = sentences[sentences.length - 1] ?? ""
-    if (!RESULT_RE.test(lastSentence)) return true
+    if (!RESULT_RE.test(lastSentence) && !RESULT_SENTENCE_RE.test(lastSentence) && !REPORT_SHAPE_RE.test(t)) return true
   }
   return false
 }
