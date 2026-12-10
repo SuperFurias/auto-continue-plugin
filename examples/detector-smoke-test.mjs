@@ -28,6 +28,35 @@ const cases = [
   { text: "Now checking the remaining files...", expectFire: true },
   { text: "Task finished. All tests pass.", expectFire: false },
   { text: "Should I proceed with the edit?", expectFire: false },
+  // The stall that actually happened in chat: a plan statement as the last
+  // clause, with no tool call. Must fire.
+  {
+    text: "Second full review — fresh pass over code, docs, packaging, and GitHub, then fix what I find. One change from last time: if a fix needs a judgment call, I will ask you first instead of deciding silently.",
+    expectFire: true,
+  },
+  // Same plan opening, but the turn continues past it. Must not fire.
+  { text: "Next: verifying the build. Done, it passes clean.", expectFire: false },
+  { text: "I will check the logs. They are clean.", expectFire: false },
+  // Adversarial extras from offline tuning.
+  { text: "I'll run the tests next.", expectFire: true },
+  { text: "Let me read the config.", expectFire: true },
+  { text: "Let me explain: the config file has three sections.", expectFire: false },
+  { text: "Checking the remaining files...", expectFire: true },
+  { text: "Both files verified. Now I will close out the task list.", expectFire: true },
+  // "I will now summarize..." is a known false positive: the sentence is
+  // itself the summary, but "will now" + verb matches the plan patterns.
+  // Closing that hole needs a summary-verb exclusion, which risks missing
+  // real stalls. Accepted for now; the smoke test documents it.
+  { text: "I will now summarize what changed.", expectFire: true },
+  { text: "Next step is to run the full test suite.", expectFire: true },
+  { text: "Done. Next: the tests pass, so we are finished.", expectFire: false },
+  { text: "All tests pass. Nothing further to do.", expectFire: false },
+  { text: "I checked the config, and it looks right. I'll update the README to match.", expectFire: true },
+  { text: "I'll update the README to match. Done, committed and pushed.", expectFire: false },
+  {
+    text: "Review complete. Findings: dead code removed, file list fixed. Then fix nothing further, the repo is clean.",
+    expectFire: false,
+  },
 ]
 
 let failures = 0

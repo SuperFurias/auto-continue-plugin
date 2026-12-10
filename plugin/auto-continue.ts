@@ -56,6 +56,10 @@ const CONTINUE_TEXT = `${MARKER} Your previous reply ended mid-task without issu
 
 const COMPLETE_RE = /TASK_STATUS:\s*(COMPLETE|BLOCKED)/i
 
+// Bump on every detector or guard change. Written to the heartbeat log line
+// on load so the running version is visible from the log alone.
+const PLUGIN_VERSION = "0.2.0"
+
 const VERBS =
   "check|verify|apply|edit|read|write|run|fix|update|create|delete|implement|investigate|look|continue|proceed|start|begin|test|build|diff|compare|inspect|examine|review|fetch|find|search|add|remove|move|set|configure|generate|parse|load|send|call|invoke|process|handle|resolve|address"
 const GERUNDS =
@@ -66,13 +70,15 @@ const PROMISSORY_RES: RegExp[] = [
   new RegExp(`\\bnext\\b[^.\\n]{0,40}?\\b(${GERUNDS})\\b`, "i"),
   new RegExp(`\\bnext\\s*[:\\-–—,]?\\s*(${VERBS})\\b`, "i"),
   new RegExp(`\\bnow\\s+(i'?ll|i will|let me|${GERUNDS.replace(/\|/g, "|")})\\b`, "i"),
+  new RegExp(`\\bnow\\s+(i'?ll|i will|let me)\\s+(now\\s+)?(${VERBS})\\b`, "i"),
   new RegExp(`\\b(i'?ll|i will)\\s+(now\\s+)?(${VERBS})\\b`, "i"),
   new RegExp(`\\blet me\\s+(now\\s+)?(${VERBS})\\b`, "i"),
+  new RegExp(`\\bthen\\s+(i(?:'ll| will)\\s+)?(${VERBS})\\b(?!\\s+(?:nothing|no|not)\\b)`, "i"),
   /\b(about to|going to|will now|next step is to)\b/i,
-  new RegExp(`\\b(${GERUNDS})\\b[^.\\n]{0,80}(?:…|\\.\\.\\.)\\s*$`),
-  new RegExp(`^(${GERUNDS}|next|now)\\b[^.\\n]{0,80}(?:…|\\.\\.\\.)\\s*$`, "im"),
-  new RegExp(`^(${GERUNDS})\\b`, "im"),
+  new RegExp(`^(${GERUNDS})\\b`, "i"),
 ]
+
+const RESULT_RE = /\b(done|finished|complete|completed|passes|passed|clean|committed|pushed|verified|nothing further)\b/i
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -84,7 +90,26 @@ function isPromissoryStall(text: string): boolean {
   if (COMPLETE_RE.test(t)) return false
   if (t.endsWith("?")) return false
   const tail = t.slice(-600)
-  return PROMISSORY_RES.some((re) => re.test(tail))
+  const sentences = tail
+    .replace(/…/g, ".")
+    .replace(/\.\.\./g, ".")
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  let promissoryIndex = -1
+  for (let i = sentences.length - 1; i >= 0; i -= 1) {
+    if (PROMISSORY_RES.some((re) => re.test(sentences[i]))) {
+      promissoryIndex = i
+      break
+    }
+  }
+  if (promissoryIndex < 0) return false
+  // A plan sentence followed by a result sentence in the same message is a
+  // finished turn, not a stall.
+  if (promissoryIndex < sentences.length - 1 && RESULT_RE.test(sentences.slice(promissoryIndex + 1).join(" "))) {
+    return false
+  }
+  return true
 }
 
 const AutoContinue: Plugin = async ({ client, directory }) => {
@@ -139,7 +164,7 @@ const AutoContinue: Plugin = async ({ client, directory }) => {
       await mkdir(dirname(STATS_FILE), { recursive: true })
       await appendFile(
         STATS_FILE,
-        `${new Date().toISOString()} auto-continue loaded directory=${directory}\n`,
+        `${new Date().toISOString()} auto-continue loaded version=${PLUGIN_VERSION} directory=${directory}\n`,
         "utf8",
       )
       await log("info", `auto-continue plugin loaded (directory=${directory})`)
