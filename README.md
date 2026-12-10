@@ -1,9 +1,8 @@
 # auto-continue-plugin
 
 A single-file plugin for coding-agent hosts with a v1-style plugin API
-(Kilo Code and OpenCode v1 both work; either may be mentioned in docs,
-neither owns the name), plus a separate v2-API port for hosts that have
-moved on. When a turn ends idle with promissory narration and no tool
+(Kilo Code and OpenCode v1 both work), plus a separate v2-API port for
+hosts that have moved on. When a turn ends idle with promissory narration and no tool
 call ("Now checking...", "Next: verifying...", "I'll run the tests",
 "Let me read the config"), the plugin injects one synthetic continue
 prompt into the same session so the agent keeps working instead of
@@ -75,7 +74,7 @@ Notes:
   (`v2/auto-continue-v2.ts`) subscribes to `session.execution.succeeded`
   via `ctx.event.subscribe` and injects through `ctx.session.prompt`
   (falling back to `ctx.session.synthetic`). The two files are kept
-  separate on purpose; do not merge them.
+  separate because v1 files do not load on v2 and vice versa.
 
 The stats log defaults to a file named `auto-continue.log` in the
 plugin's own directory, so the same file works in any host's global
