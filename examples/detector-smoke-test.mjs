@@ -40,7 +40,10 @@ const cases = [
   // Adversarial extras from offline tuning.
   { text: "I'll run the tests next.", expectFire: true },
   { text: "Let me read the config.", expectFire: true },
-  { text: "Let me explain: the config file has three sections.", expectFire: false },
+  // Known plain-text false positive, accepted: short plain explanatory
+  // prose with no markdown and no result word. See the plain-text block
+  // at the end of this list for the full set.
+  { text: "Let me explain: the config file has three sections.", expectFire: true },
   { text: "Checking the remaining files...", expectFire: true },
   { text: "Both files verified. Now I will close out the task list.", expectFire: true },
   // "I will now summarize..." is a known false positive: the sentence is
@@ -56,6 +59,37 @@ const cases = [
   {
     text: "Review complete. Findings: dead code removed, file list fixed. Then fix nothing further, the repo is clean.",
     expectFire: false,
+  },
+  // Plain-text check: short, no markdown, no result wording in last
+  // sentence. The first two are the stalls reported in chat.
+  {
+    text: "Checking the running version from the plugin's own log and confirming it works end to end.",
+    expectFire: true,
+  },
+  {
+    text: "Investigating the log output and tracing the detector decision path before applying any fix.",
+    expectFire: true,
+  },
+  { text: "Looking at the files now.", expectFire: true },
+  // Completed answers with markdown never fire on the plain-text check.
+  {
+    text: "Confirmed working. **Running version:** `0.2.0`. The log has two heartbeats from the restart.",
+    expectFire: false,
+  },
+  {
+    text: "## Result\n\n- Build passes\n- 20/20 smoke cases pass\n\nNo further action needed.",
+    expectFire: false,
+  },
+  // Short plain results still do not fire: result wording suppresses.
+  { text: "The build passes.", expectFire: false },
+  { text: "Done.", expectFire: false },
+  // Known plain-text false positives, accepted: short plain explanatory
+  // prose with no markdown and no result word. The trade-off is documented
+  // here so a future tuning pass can revisit it with real traffic data.
+  { text: "All good here, nothing else to report.", expectFire: true },
+  {
+    text: "The config has three sections: server, plugins, and mcp. The plugin section is where the entry lives.",
+    expectFire: true,
   },
 ]
 

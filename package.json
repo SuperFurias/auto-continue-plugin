@@ -1,6 +1,6 @@
 {
   "name": "auto-continue-plugin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Coding-agent plugin that recovers promissory text-only stalls: when a turn ends with narration like 'Now checking...' and no tool call, it injects one synthetic continue prompt (max 5 per user turn) so the agent keeps working instead of waiting for a manual nudge.",
   "license": "MIT",
   "main": "plugin/auto-continue.ts",
